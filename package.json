@@ -94,7 +94,8 @@
       "^@vaccination/(.*)$": "<rootDir>/src/modules/vaccination/$1",
       "^@appointment/(.*)$": "<rootDir>/src/modules/appointment/$1",
       "^@user/(.*)$": "<rootDir>/src/modules/user/$1",
-      "^@appointment-request/(.*)$": "<rootDir>/src/modules/appointment-request/$1"
+      "^@appointment-request/(.*)$": "<rootDir>/src/modules/appointment-request/$1",
+      "^@body-map/(.*)$": "<rootDir>/src/modules/body-map/$1"
     },
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"

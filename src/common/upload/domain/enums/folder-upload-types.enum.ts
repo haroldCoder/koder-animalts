@@ -3,4 +3,5 @@ export enum FolderUploadTypes {
     PETS = "pets",
     MEDICAL_RECORDS = "medical-records",
     USERS = "users",
+    BODY_FINDINGS = "body-findings",
 }

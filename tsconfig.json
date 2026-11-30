@@ -57,6 +57,12 @@
       ],
       "@appointment/*": [
         "./src/modules/appointment/*"
+      ],
+      "@appointment-request/*": [
+        "./src/modules/appointment-request/*"
+      ],
+      "@body-map/*": [
+        "./src/modules/body-map/*"
       ]
     }
   }

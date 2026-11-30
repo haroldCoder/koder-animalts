@@ -52,4 +52,16 @@ export class UploadFileSupabaseS3Repository implements UploadFileRepositoryPort 
 
         return data.publicUrl;
     }
+
+    async deleteFile(fileKey: string): Promise<void> {
+        if (!fileKey) return;
+
+        const { error } = await this.supabase.storage
+            .from(this.bucketName)
+            .remove([fileKey]);
+
+        if (error) {
+            throw error;
+        }
+    }
 }
