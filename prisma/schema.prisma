@@ -108,6 +108,7 @@ model Pet {
   owner          Owner            @relation(fields: [ownerId], references: [id])
   appointmentRequests AppointmentRequest[]
   background     PetBackground?
+  bodyFindings   BodyFinding[] 
 }
 
 model PetBackground {
@@ -148,6 +149,7 @@ model Veterinarian {
   user           User             @relation(fields: [userId], references: [id])
   assignedRequests AppointmentRequest[] @relation("AssignedRequests")
   reviewedRequests AppointmentRequest[] @relation("ReviewedRequests")
+  bodyFindings     BodyFinding[]  
 }
 
 model MedicalRecord {
@@ -168,6 +170,7 @@ model MedicalRecord {
   vaccinations   Vaccination[]
   appointmentId  String?           @unique
   appointment    Appointment?      @relation(fields: [appointmentId], references: [id])
+  bodyFindings     BodyFinding[]  
 }
 
 model Vaccination {
@@ -182,6 +185,7 @@ model Vaccination {
   veterinarianId   String
   medicalRecord    MedicalRecord     @relation(fields: [medicalRecordId], references: [id])
   veterinarian     Veterinarian      @relation(fields: [veterinarianId], references: [id])
+  bodyFindings     BodyFinding[]  
 }
 
 model Appointment {
@@ -256,6 +260,69 @@ model Document {
   veterinarian    Veterinarian?     @relation(fields: [veterinarianId], references: [id])
 }
 
+model BodyMapTemplate {
+  id        String   @id @default(uuid())
+  species   String
+  view      String
+  svgUrl    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([species, view])
+}
+
+// One row per mark placed on the body map
+model BodyFinding {
+  id              String              @id @default(uuid())
+  view            BodyView
+  // Normalized coordinates (0 to 1): x / 800 and y / 500 of the SVG viewBox
+  x               Decimal             @db.Decimal(5, 4)
+  y               Decimal             @db.Decimal(5, 4)
+  zone            String?             // data-zona of the SVG ("abdomen", "muslo", ...)
+
+  type            BodyFindingType
+  description     String?
+  severity        BodyFindingSeverity?
+  sizeCm          Decimal?            @db.Decimal(5, 1)
+  status          BodyFindingStatus   @default(ACTIVE)
+  ownerReadable   Boolean             @default(true)
+  resolvedAt      DateTime?
+
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  petId           String
+  medicalRecordId String
+  veterinarianId  String              // who marked it
+  vaccinationId   String?             // optional: link a VACCINE_SITE to its Vaccination
+
+  // Links a follow-up to the original finding (e.g. mass growth over time)
+  originFindingId String?
+  originFinding   BodyFinding?        @relation("FindingFollowUps", fields: [originFindingId], references: [id], onDelete: SetNull)
+  followUps       BodyFinding[]       @relation("FindingFollowUps")
+
+  pet             Pet                 @relation(fields: [petId], references: [id])
+  medicalRecord   MedicalRecord       @relation(fields: [medicalRecordId], references: [id])
+  veterinarian    Veterinarian        @relation(fields: [veterinarianId], references: [id])
+  vaccination     Vaccination?        @relation(fields: [vaccinationId], references: [id])
+  photos          BodyFindingPhoto[]
+
+  @@index([petId, view, status])
+  @@index([medicalRecordId])
+  @@index([originFindingId])
+}
+
+model BodyFindingPhoto {
+  id        String      @id @default(uuid())
+  url       String
+  fileKey   String?
+  createdAt DateTime    @default(now())
+  findingId String
+  finding   BodyFinding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@index([findingId])
+}
+
 enum MedicalRecordType {
   CONSULTATION
   VACCINATION
@@ -276,4 +343,35 @@ enum AppointmentRequestStatus {
   APPROVED
   REJECTED
   CANCELLED
+}
+
+enum BodyView {
+  LATERAL_RIGHT
+  LATERAL_LEFT
+  DORSAL
+}
+
+enum BodyFindingType {
+  WOUND
+  MASS
+  VACCINE_SITE
+  SCAR
+  PAIN
+  SKIN_LESION
+  MICROCHIP
+  SURGERY
+  FRACTURE
+  OTHER
+}
+
+enum BodyFindingSeverity {
+  MILD
+  MODERATE
+  SEVERE
+}
+
+enum BodyFindingStatus {
+  ACTIVE
+  FOLLOW_UP
+  RESOLVED
 }
