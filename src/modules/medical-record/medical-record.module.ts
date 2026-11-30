@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { MedicalRecordController } from '@medical-record/presentation/medical-record.controller';
+import { MedicalRecordController, MedicalRecordBodyFindingsController } from '@medical-record/presentation';
 import { PrismaMedicalRecordService } from '@medical-record/infrastructure';
+import { BodyMapModule } from '@body-map/body-map.module';
 import { PetModule } from '@pet/pet.module';
 import { VeterinarianModule } from '@veterinarian/veterinarian.module';
 import { DocumentModule } from '@document/document.module';
@@ -26,6 +27,7 @@ import { PrismaVeterinarianService } from '@veterinarian/infrastructure/persiste
         VeterinarianModule,
         DocumentModule,
         VaccinationModule,
+        BodyMapModule,
     ],
     providers: [
         CreateMedicalRecordUseCase,
@@ -52,7 +54,7 @@ import { PrismaVeterinarianService } from '@veterinarian/infrastructure/persiste
             useValue: randomUUID
         }
     ],
-    controllers: [MedicalRecordController],
+    controllers: [MedicalRecordController, MedicalRecordBodyFindingsController],
     exports: [
         CreateMedicalRecordUseCase,
         GetMedicalRecordByIdUseCase,

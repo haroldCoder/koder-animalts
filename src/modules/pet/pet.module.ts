@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 import { randomUUID } from "crypto";
 import { PrismaModule } from "@/common/infrastructure/prisma.module";
-import { PetController } from "@pet/presentation";
+import { BodyMapModule } from "@body-map/body-map.module";
+import { PetController, PetBodyMapController } from "@pet/presentation";
 import {
     RegisterPetUseCase,
     UpdatePetUseCase,
@@ -20,8 +21,8 @@ import { PrismaVeterinarianService } from "@veterinarian/infrastructure/persiste
 import { PrismaAppointmentService } from "@appointment/infrastructure";
 
 @Module({
-    imports: [PrismaModule],
-    controllers: [PetController],
+    imports: [PrismaModule, BodyMapModule],
+    controllers: [PetController, PetBodyMapController],
     providers: [
         RegisterPetUseCase,
         UpdatePetUseCase,

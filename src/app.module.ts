@@ -14,6 +14,7 @@ import { VaccinationModule } from "@vaccination/vaccination.module";
 import { UserModule } from "./modules/user/user.module";
 import { AppointmentModule } from "./modules/appointment/appointment.module";
 import { AppointmentRequestModule } from "./modules/appointment-request/appointment-request.module";
+import { BodyMapModule } from "@body-map/body-map.module";
 import { JwtAuthGuard } from "@auth/infrastructure/guards";
 import { RolesGuard } from "@user/presentation/guards";
 
@@ -31,6 +32,7 @@ import { RolesGuard } from "@user/presentation/guards";
     UserModule,
     AppointmentModule,
     AppointmentRequestModule,
+    BodyMapModule,
   ],
   controllers: [AppController],
   providers: [
